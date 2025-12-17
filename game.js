@@ -31,11 +31,15 @@ let board = [];
 let currentPiece = null;
 let nextPiece = null;
 let score = 0;
+let level = 1;
+let linesCleared = 0;
 let gameRunning = false;
 let gameLoop = null;
 let dropCounter = 0;
 let dropInterval = 1000;
 let lastTime = 0;
+const INITIAL_DROP_INTERVAL = 1000;
+const MIN_DROP_INTERVAL = 100;
 
 // Initialize the game
 function init() {
@@ -243,7 +247,7 @@ function mergePiece() {
 
 // Clear completed lines
 function clearLines() {
-    let linesCleared = 0;
+    let linesClearedNow = 0;
     
     for (let y = ROWS - 1; y >= 0; y--) {
         if (board[y].every(cell => cell !== 0)) {
@@ -251,22 +255,49 @@ function clearLines() {
             board.splice(y, 1);
             // Add new empty line at top
             board.unshift(Array(COLS).fill(0));
-            linesCleared++;
+            linesClearedNow++;
             y++; // Check the same row again
         }
     }
     
-    if (linesCleared > 0) {
-        // Update score (exponential scoring)
+    if (linesClearedNow > 0) {
+        // Update total lines cleared
+        linesCleared += linesClearedNow;
+        
+        // Update score (exponential scoring based on lines cleared at once)
         const points = [0, 100, 300, 500, 800];
-        score += points[linesCleared] || linesCleared * 100;
+        score += points[linesClearedNow] || linesClearedNow * 100;
+        
+        // Update level (every 10 lines cleared)
+        const newLevel = Math.floor(linesCleared / 10) + 1;
+        if (newLevel !== level) {
+            level = newLevel;
+            updateLevel();
+            updateDifficulty();
+        }
+        
         updateScore();
     }
+}
+
+// Update difficulty based on level
+function updateDifficulty() {
+    // Decrease drop interval as level increases
+    // Formula: initial interval - (level - 1) * 80ms, with a minimum
+    dropInterval = Math.max(
+        MIN_DROP_INTERVAL,
+        INITIAL_DROP_INTERVAL - (level - 1) * 80
+    );
 }
 
 // Update score display
 function updateScore() {
     document.getElementById('score').textContent = score;
+}
+
+// Update level display
+function updateLevel() {
+    document.getElementById('level').textContent = level;
 }
 
 // Check game over
@@ -365,8 +396,11 @@ function startGame() {
     // Reset game state
     board = Array(ROWS).fill().map(() => Array(COLS).fill(0));
     score = 0;
+    level = 1;
+    linesCleared = 0;
     dropCounter = 0;
     lastTime = 0;
+    dropInterval = INITIAL_DROP_INTERVAL;
     
     // Create pieces
     currentPiece = createPiece();
@@ -374,6 +408,7 @@ function startGame() {
     
     // Update UI
     updateScore();
+    updateLevel();
     drawNextPiece();
     drawBoard();
     
