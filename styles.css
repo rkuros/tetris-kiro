@@ -57,21 +57,21 @@ h1 {
     min-width: 200px;
 }
 
-.score-container, .next-piece-container, .controls-info {
+.score-container, .level-container, .next-piece-container, .controls-info {
     background: #f8f9fa;
     border-radius: 12px;
     padding: 20px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
-.score-container h2, .next-piece-container h2, .controls-info h2 {
+.score-container h2, .level-container h2, .next-piece-container h2, .controls-info h2 {
     color: #333;
     font-size: 20px;
     margin-bottom: 15px;
     text-align: center;
 }
 
-#score {
+#score, #level {
     font-size: 36px;
     font-weight: bold;
     color: #667eea;
